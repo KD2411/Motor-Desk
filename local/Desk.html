@@ -1,0 +1,901 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Motor Desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#142c39;font:15px system-ui}header{background:#112f3d;color:white;padding:19px 6%;font-size:21px;font-weight:750}header span{color:#71dfca}main{max-width:1100px;margin:auto;padding:24px}section{display:grid;grid-template-columns:1fr 1fr;gap:20px}article{background:white;border:1px solid #dae4e7;padding:24px;border-radius:15px;margin-bottom:18px}h2{font-size:18px;margin:0 0 15px}label,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0}input,select,button{font:inherit;border:1px solid #cddade;border-radius:7px;padding:8px;background:white;color:inherit}input{width:125px;text-align:right}input[type=checkbox]{width:auto;accent-color:teal}button{background:#006e65;color:white;cursor:pointer;border:none;padding:10px 15px}p,small{color:#546977;line-height:1.5}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:12px 5px;border-bottom:1px solid #dae4e7}th:first-child{text-align:left}tr:nth-child(3){background:#e3f8f2}strong{font-size:26px}#note{background:#fff4dc;color:#754712;padding:12px;border-radius:8px}a{color:teal}@media(max-width:850px){section{display:block}main,article{padding:12px}table{font-size:13px}}@media print{button,details{display:none}article{break-inside:avoid}}
+
+#menu summary{cursor:pointer;font-weight:650;padding:13px 0;border-top:1px solid #d8e2e6}.option{padding:10px 0;border-top:1px solid #e1ebee}.option input[type=number]{width:76px}.option label{font-size:12px}.option select{font-size:13px}.option input:disabled{opacity:.45}#count{float:right;font-size:13px}#paper small{font-weight:400}#paper td{vertical-align:top}#paper{font-variant-numeric:tabular-nums}
+</style>
+<style>
+main{max-width:1340px}section{grid-template-columns:340px minmax(0,1fr)}article{padding:18px}input{width:100px;padding:6px}label{font-size:14px}header{padding:14px 4%}header button{float:right;font-size:14px;padding:6px 14px;margin-left:8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.grid label{display:block;margin:0}.grid input,.grid select,td input{width:100%;text-align:left;margin-top:5px}td,th{white-space:nowrap;padding:9px 6px}td input{min-width:61px;text-align:right}article{overflow:auto}th{color:#426174;font-size:13px}h2{color:#006e65}#paper{border-top:5px solid teal}#paper table{margin:14px 0}#paper td{font-weight:600}#paper p{font-size:13px}.present .edit{display:none}.present section{display:block}.present main{max-width:1024px}a{font-size:13px}#note{font-size:13px}@media(max-width:1020px){section{display:block}}@media print{.edit,header{display:none}section{display:block}main,article{padding:0}article{overflow:visible;border:0}body{background:white;font-size:13px}}
+</style>
+<style>
+#switch{display:flex;gap:5px;background:#edf3f5;padding:5px;border-radius:12px;margin:0 0 22px}
+#switch button{flex:1;background:transparent;color:#405867;font-weight:600;padding:11px 3px;font-size:14px}
+#switch button[aria-pressed=true]{background:#006d63;color:white;box-shadow:0 2px 5px #1232}
+#switch button:hover{outline:1px solid teal}
+.panel{margin:0 0 20px}#extras{margin-top:12px}#cashFields{max-width:420px}
+#paper .bill{background:#e6f6f2;padding:16px;border-radius:10px;flex-wrap:wrap}
+[hidden]{display:none!important}input:focus,select:focus{outline:2px solid #168b82}
+article{box-shadow:0 4px 14px #12293206}#paper h2{margin-top:12px}
+
+#compareChoices{border:1px solid #ccdeda;border-radius:12px;padding:12px 16px;margin:0 0 22px}
+#compareChoices legend{font-weight:650;color:#006d63;padding:0 6px}
+.choices{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.choices label{flex:1;justify-content:center;background:#f1f4f5;padding:10px;margin:0;border-radius:8px;cursor:pointer}
+.choices label:has(:checked:not(:disabled)){background:#def5ef;color:#06584f;font-weight:650}
+.choices input{width:17px;height:17px}
+@media print{
+@page{margin:12mm}
+#paper{break-inside:auto;border:0;font-size:10pt}
+#paper h2{break-after:avoid;font-size:12pt;margin:9px 0 4px}
+#paper p,#paper small{font-size:9pt;line-height:1.3;margin:5px 0}
+#paper table,#paper .row{break-inside:avoid;margin:6px 0}
+#paper td,#paper th{padding:5px 3px;font-size:9pt}
+#paper .bill{border:1px solid #aaa;padding:7px}
+#paper strong{font-size:15pt}
+}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}.bar b,.record button{margin-right:auto}.record{font-size:14px;padding:12px;background:#eef6f6;border-radius:8px;overflow-wrap:anywhere}.record button{margin-left:auto;margin-right:0}textarea{font:inherit;border:1px solid #ccdada;border-radius:8px;padding:10px;width:100%;margin:8px 0}#results{max-height:340px;overflow:auto;margin:12px 0}#stockStatus{display:block;margin-top:12px;color:#006d63}#deskTools button:not(#saveQuote){background:#e4f2ef;color:#10554e}
+ #pages{margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid #dce6ea}#deskTools #pages button[aria-pressed=true]{color:white;background:#006e65}#results{max-height:none}body.browsing header button{display:none}body.browsing main{max-width:1050px}@media print{body.browsing #deskTools{display:block}body.browsing #deskTools nav{display:none}}#locationFields input{width:78%;text-align:left}#matches{border:1px solid teal;border-radius:8px;overflow:hidden}#matches div{padding:10px;cursor:pointer;font-size:14px;border-bottom:1px solid #dde8ea}#matches div:hover,#matches [aria-selected=true]{background:#dbf3ee}#addressHint{display:block;color:#12605a}
+
+#quoteLayout{display:block}
+#dealFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:18px}
+#dealFields article{margin:0;min-width:0}
+#dealFields h2{line-height:1.4}
+#dealFields #count{background:#e6f6f2;border-radius:16px;padding:3px 9px}
+@media(max-width:1110px){
+#dealFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+#dealFields>article:first-child{grid-column:1/-1}
+#locationFields{max-width:520px}
+}
+@media(max-width:710px){#dealFields{grid-template-columns:1fr}}
+.present #dealFields{display:none}
+@media print{#dealFields{display:none}}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:7px;margin-bottom:10px}.terms label{display:block;margin:0;color:#456172;font-weight:600}.terms input:is([type=number],.money){width:100%;padding:7px 4px;margin-top:5px;font-size:14px;font-weight:400}.terms input::placeholder{font-size:12px}.option .row{justify-content:flex-start;gap:16px;margin:0}.option{padding:14px 0}#paper .row b{white-space:nowrap}
+#menu .productSearch{width:100%;padding:10px 12px;text-align:left;background:#f6f9fa;font-size:14px;margin:0 0 9px}#menu .matchCount:not(:empty){display:block;margin-bottom:10px;color:#006d63}
+#productAdmin{padding:15px;border:1px solid #cedede;border-radius:12px;margin-bottom:20px}#productAdmin summary{color:teal;cursor:pointer;font-weight:700}#productAdmin .grid{grid-template-columns:repeat(auto-fit,minmax(min(325px,100%),1fr));gap:24px}#productAdmin .row{border-bottom:1px solid #e4eded;padding-bottom:7px;overflow-wrap:anywhere}#productAdmin button{padding:7px 12px}#productAdmin h2{margin-top:14px;font-size:16px}.archived{display:none!important}.retained b:after{content:' · Removed from catalog';color:#905414;font-size:12px}
+#paper .costs th:first-child{white-space:normal;min-width:105px;overflow-wrap:anywhere}#paper .costs td{font-weight:450}#paper .costs td:last-child{font-weight:700}
+@media screen{
+html{scroll-padding-top:82px}
+body>header{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:10px;box-shadow:0 2px 9px #112f3d25}
+body>header button{margin:0;float:none}
+body>header button:first-child{order:3}
+body>header #view{order:2;margin-left:auto}
+@media(max-width:540px){
+html{scroll-padding-top:110px}
+body>header{flex-wrap:wrap;gap:6px;padding:9px 12px;font-size:18px}
+body>header button{flex:1 0 44%;font-size:13px;padding:8px 2px;white-space:nowrap}
+body>header::after{content:'';order:1;flex-basis:100%;height:0}
+}
+}
+input.money{font-variant-numeric:tabular-nums;text-align:right}input.money:invalid{border-color:#b33123;background:#fff4ed}#items input.money{width:114px}td input.money{min-width:95px}@media screen{
+body{font-size:16px}*,main,section,article,.grid>*,#quoteLayout>div{min-width:0}
+button{min-height:42px}label,.option label,small{font-size:14px}
+input:not([type=checkbox]),textarea,select{font-size:16px!important;max-width:100%;min-height:42px}
+select{appearance:none;padding-right:30px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='M2 2L7 7L12 2' stroke='%232e5660' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center}
+input[type=checkbox]{width:20px;height:20px;flex-shrink:0}
+#paper table{display:block;overflow:auto}
+#paper tbody{display:table;width:100%}
+#paper .row{flex-wrap:wrap}#paper{overflow-wrap:anywhere}
+@media(max-width:710px){
+main{padding:10px}article{padding:14px}body>header{font-size:18px}
+#pages,#switch{display:flex;flex-wrap:nowrap;gap:3px}#pages button,#switch button{font-size:14px;padding:7px 4px;flex:auto;line-height:1.2}
+#actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#actions b{grid-column:1/-1}#actions button{padding:6px;font-size:14px}
+#identity,#downs{grid-template-columns:repeat(2,minmax(0,1fr))}
+#identity label:has(#vehicle),#identity label:has(#vin){grid-column:1/-1}
+#finance,#lease,#finance tbody,#lease tbody{display:block}
+#finance tr:first-child,#lease tr:first-child{display:none}
+#finance tr:not(:first-child),#lease tr:not(:first-child){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px;margin:10px 0;border-radius:10px;background:#f1f6f7}
+#finance td,#lease td{text-align:left;padding:0;border:0;font-size:14px}
+#finance td:before,#lease td:before{content:attr(data-title);display:block}
+#finance td input,#lease td input{min-width:0}
+#paper table{font-size:14px}
+#paper td,#paper th{padding:10px 6px;font-size:13px}
+#paper th:first-child{position:sticky;left:0;background:#eff6f7;z-index:1}
+#paper table:not(.costs) tr:first-child th{white-space:normal}
+#paper p{font-size:14px}#paper .bill{padding:10px}
+#productAdmin label,#setup>label{display:block}
+#locationFields label{align-items:center}
+#menu summary{line-height:1.5}
+#items label input{flex-shrink:0}
+#dealFields article{padding:12px}
+#switch button{font-size:13px}
+}
+}
+@media screen and (max-width:710px){
+#quoteLayout>div:last-child{max-width:100%;min-width:0}
+#paper{max-width:100%;min-width:0}
+#paper table{width:100%;max-width:100%;overflow-x:auto}
+#paper td,#paper th{padding:9px 4px;font-size:12px}
+#paper table:not(.costs) td{white-space:normal}
+#paper table:not(.costs) th:first-child{white-space:nowrap}
+#paper table:not(.costs) th:first-child:first-line{font-size:12px}
+#paper .row{gap:4px}
+}
+@media screen and (max-width:760px){
+#paper table,#paper tbody{display:block;width:100%;overflow:visible}
+#paper table tr:first-child{display:none}
+#paper table tr:not(:first-child){display:block;border:1px solid #d4e5e4;border-radius:12px;overflow:hidden;margin:10px 0;background:white}
+#paper table tr:not(:first-child)>th:first-child{display:block;position:static;text-align:left;white-space:normal;padding:11px 12px;background:#e4f4f0;color:#0d574f;font-size:15px;line-height:1.45}
+#paper table tr:not(:first-child)>td{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:right;white-space:normal;gap:3px 8px;padding:10px 12px;font-size:16px;font-variant-numeric:tabular-nums}
+#paper td:before{content:attr(data-label);text-align:left;font-size:14px;color:#435867;font-weight:500}
+#paper td br{display:none}
+#paper td small{grid-column:2;font-size:13px}
+#paper td:last-child{border:0}
+#paper table tr:not(:first-child)>th:first-child:first-line{font-size:15px}
+#paper h2{line-height:1.4}
+#paper .bill{align-items:start;flex-direction:column}
+#paper .row{overflow-wrap:anywhere}
+#pages button,#switch button,header button{min-height:44px}
+#switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#switch button{padding:6px 0}
+#menu summary{display:block}
+#items label,#local label{flex-wrap:wrap}
+#items input.money{max-width:48%}
+#items label{flex-wrap:nowrap}
+#pages{display:grid;grid-template-columns:0.75fr 1fr 1.25fr}
+#pages button{height:100%}
+#paper{overflow:visible}
+}
+@media screen and (max-width:370px){
+#switch,#identity{grid-template-columns:repeat(2,minmax(0,1fr))}
+#identity{grid-template-columns:1fr}
+#terms,.terms{grid-template-columns:repeat(2,minmax(0,1fr))}
+.terms label:first-child{grid-column:1/-1}
+}
+@media screen and (min-width:761px){#paper table{display:table}}
+@media screen and (max-width:760px){
+#paper .downLabel:before{content:'Cash Down · '}
+#paper table.leaseResults td small:before{content:'Due at signing · '}
+#paper table.leaseResults td small{grid-column:1/-1}
+}
+#discountLine{background:#e5f7ef;color:#006451;padding:10px;border-radius:7px;font-size:14px}
+#discountLine.above{background:#fff1d8;color:#83471b}
+#results summary{padding:15px 10px;color:#114a50;font-weight:650;background:#e8f4f3;cursor:pointer;border-radius:9px;overflow-wrap:anywhere}
+#results details{margin:10px 0}
+.savings{margin:18px 0;break-inside:avoid}
+.prices,.offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px;margin:10px 0}
+.prices{background:#102f3e;color:white;padding:16px;border-radius:12px;font-size:14px;print-color-adjust:exact}
+.prices b{display:block;font-size:21px;margin-top:4px}.prices .green{color:#8ff5cb}
+.offer{display:grid;gap:6px;padding:14px;border:1px solid #bdded6;background:#eefaf6;border-radius:10px;font-size:14px}
+.offer strong{color:#00604f;font-size:21px}
+@media screen and (max-width:710px){.prices,.offers{grid-template-columns:1fr}.prices>div{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}.prices b{font-size:17px}}
+@media print{.prices{color:#123;background:white;border:1px solid #789}.prices .green{color:teal}.prices,.offers{grid-template-columns:repeat(3,1fr)}.offer,.prices{padding:7px}.offer strong,.prices b{font-size:14px}}
+.buyout{break-inside:avoid;border-top:1px solid #cddfde;padding-top:8px}#buyOptions>div{padding:12px;background:#f2f7f8;border-radius:10px}#buyOptions input[type=checkbox]{width:18px;vertical-align:middle;margin:0 5px 0 0}#buyOptions label+label{margin-top:10px}</style><header><button onclick="print()">Print Worksheet</button><button id=view>Customer View</button><span>◩</span> Motor Desk</header>
+<main><article class=edit id=deskTools>
+<nav class="edit bar" id=pages aria-label="Workspace"><button id=pencilBtn aria-pressed=true>Pencil</button><button id=historyBtn aria-pressed=false>Quote History</button><button id=setupBtn aria-pressed=false>Inventory &amp; Staff</button></nav><div class=bar id=actions><b id=quoteTitle>New Pencil</b><button id=saveQuote>Save Pencil</button><button id=copyQuote>Save As New</button><button id=newQuote>New Pencil</button></div>
+<div id=setup hidden>
+<h2>Inventory &amp; Staff</h2><p id=scope></p>
+<details id=productAdmin><summary>Product Catalog</summary>
+<p>Manage this store’s Optional Products. Removing a product keeps it on existing pencils. Review tax treatment when quoting new products.</p>
+<div class=grid><label>Section<select id=productGroup><option value=0>Warranty, Maintenance, GAP, Protection</option><option value=1>Installed Before Sale</option></select></label><label>Product Name<input id=productName maxlength=75 placeholder="Enter a new product"></label></div>
+<div class=bar><button id=addProduct>Add Product</button><small role=status id=catalogMsg></small></div>
+<div class=grid><div><h2>Warranty, Maintenance, GAP, Protection</h2><div id=products0></div></div><div><h2>Installed Before Sale</h2><div id=products1></div></div></div></details>
+<label>Salespeople · one name or name + ID per line<textarea id=names rows=4 placeholder="Add salesperson names"></textarea></label>
+<button id=saveNames>Save Roster</button>
+<p>Paste spreadsheet rows below in this order, without headings. Use tabs between columns and plain numbers for prices. Matching stock numbers update existing entries.</p>
+<b>Stock #　 Vehicle + trim　 VIN　 New/Used　 MSRP　 Selling Price</b>
+<textarea id=inventory rows=4 placeholder="Paste six columns here"></textarea>
+<div class=bar><button id=importStock>Import Rows</button><button id=saveStock>Save Current Vehicle To Inventory</button><small id=countStock></small></div></div>
+<div id=historyBox hidden><h2>Quote History · <span id=historyStore></span></h2><p>Pencils are grouped by Customer ID when provided, otherwise by name. Use a consistent ID to distinguish customers with the same name.</p><div class=grid><label>Salesperson<select id=filterRep></select></label><label>Search<input id=query placeholder="Customer, ID, stock or vehicle"></label><label>Follow-up<select id=filterDue><option>All</option><option>Open</option><option>Due Now</option><option>Closed</option></select></label></div><div id=results></div></div>
+<small>Local browser storage only · No account restrictions or CDK sync. Use test data. Save before switching pencils.</small>
+</article>
+<div id=pencilPage><article class=edit><div class=grid id=identity><label>Store Profile<select id=brand><option>CDJR</option><option>Kia</option><option>Subaru</option><option>Other</option></select></label><label>Inventory<select id=condition><option>New</option><option>Used</option></select></label></div></article>
+<section id=quoteLayout><div class=edit id=dealFields><article><h2>Registration & Delivery</h2>
+<select style="width:100%" id=route><option value="">California Registration</option><option value=pickup>Other State · CA Pickup</option><option value=ship>Other State · Shipped</option></select>
+<div id=inter hidden><p id=guide></p>
+<label>Registration State<select id=dest><option value="">Select</option><option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CO</option><option>CT</option><option>DC</option><option>DE</option><option>FL</option><option>GA</option><option>HI</option><option>IA</option><option>ID</option><option>IL</option><option>IN</option><option>KS</option><option>KY</option><option>LA</option><option>MA</option><option>MD</option><option>ME</option><option>MI</option><option>MN</option><option>MO</option><option>MS</option><option>MT</option><option>NC</option><option>ND</option><option>NE</option><option>NH</option><option>NJ</option><option>NM</option><option>NV</option><option>NY</option><option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VA</option><option>VT</option><option>WA</option><option>WI</option><option>WV</option><option>WY</option></select></label>
+<label>Registration ZIP<input id=postal maxlength=5></label>
+<label>Dealer Shipping $<input id=freight inputmode=decimal value=0></label>
+<label>California Tax $<input id=caDue inputmode=decimal></label>
+<label>Destination Tax Collected $<input id=dstDue inputmode=decimal></label>
+<label>Buyer Pays Later $<input id=later inputmode=decimal></label>
+<p>Enter verified amounts after applicable credits. Update DMV fees below for permits and registration. California product tax labels do not calculate interstate tax.</p>
+<label><input type=checkbox id=verified>I checked transfer terms, applicable taxes, fees and credits for all displayed options.</label>
+<a target=_blank href="https://cdtfa.ca.gov/industry/motor-vehicle-dealers/record-keeping.htm">CDTFA Documentation Guide ↗</a></div><div id=local><label style="justify-content:flex-start"><input type=checkbox id=assist>Suggested California Addresses</label>
+<small>When enabled, typed street searches go to <a href="https://github.com/komoot/photon" target=_blank rel=noreferrer>Photon</a> · © <a href="https://www.openstreetmap.org/copyright" target=_blank rel=noreferrer>OpenStreetMap contributors</a>. Test data only. Suggestions do not verify mail delivery. Selecting one starts a CDTFA check in live mode.</small>
+<div id=locationFields></div><div id=matches role=listbox aria-label="Address suggestions" hidden></div><small id=addressHint role=status></small>
+<button id=lookup>Check CDTFA Rate</button> <a target=_blank rel=noopener href="https://maps.cdtfa.ca.gov/">State Map ↗</a>
+<p id=note role=status style="white-space:pre-line;overflow-wrap:anywhere"></p><label>Combined Rate (%)<input type=number min=7.25 max=100 step=any id=rate></label>
+<small>Lookup sends only street, city and ZIP to CDTFA. Confirm the returned location.</small></div></article>
+<article><h2>Price & Trade</h2><div id=items></div>
+<div id=provider><h2>AVRS EasyFEE</h2><small>Provisional provider · Manual entry only. Check the deal in AVRS and enter government fees above.</small>
+<div id=usedDates hidden><p>For current California registrations only</p><label>Expected Transfer<input style="width:145px" type=date id=transfer></label><label>Registration Expires<input style="width:145px" type=date id=expiry></label><p id=renew></p></div>
+<a href="https://www.avrs.com/fisolutions" target=_blank rel=noopener>EasyFEE Information ↗</a></div><p>Doc Fee defaults to $85. Edit directly. California maximum is $85 for DMV private industry partners and $70 otherwise.</p><p><a target="_blank" rel="noopener" href="https://www.dmv.ca.gov/portal/vehicle-registration/registration-fees/vehicle-registration-fee-calculator/">California DMV Fee Calculators ↗</a><br>Enter government fees only. Exclude sales or use tax already included in the quote.</p><small>For purchases, selling price after dealer discount, accessories and doc fee are taxable. Assigned manufacturer rebates and trades do not reduce tax. Actual DMV fees and optional warranty are excluded.</small></article>
+<article><h2><span id=count>0 selected</span>Optional Products</h2>
+<p>Confirm availability before entering a price. A positive price selects the product. Clear it or enter zero to remove it. Leave unused limits blank. When both apply, coverage ends at the first limit.</p>
+<div id=menu></div>
+<div id=caps hidden><h3>GAP · Finance Only</h3><label>Maximum Covered $<input id=limit type=number step=any></label><label>Maximum LTV %<input id=ltv type=number step=any></label><label>Used Retail Guide $<input id=book type=number step=any></label><small>Use actual MSRP for new. Confirm contract eligibility and tax treatment. Options above the coverage limits are blocked.</small></div>
+<p>Use separately priced optional agreements only. Verify tax for each review item. Enter the full contract price, no recurring charges. California lease estimates capitalize taxable Installed Before Sale products and apply tax to monthly payments. Other optional products are excluded from leases.</p></article></div>
+<div><article class=edit><nav id=switch aria-label="Quote type"><button id="tabCash" onclick="choose(this.textContent)">Cash</button><button id="tabFinance" onclick="choose(this.textContent)">Finance</button><button id="tabLease" onclick="choose(this.textContent)">Lease</button><button id="tabCompare" onclick="choose(this.textContent)">Compare</button></nav>
+<fieldset id=compareChoices hidden><legend>Show On Screen And Print</legend><div class=choices>
+<label><input type=checkbox checked id=compareCash> Cash</label>
+<label><input type=checkbox checked id=compareFinance> Finance</label>
+<label><input type=checkbox checked id=compareLease> Lease</label>
+</div><small id=hint></small></fieldset>
+<div id=cashPanel class=panel><h2>Cash Purchase</h2><div id=cashFields></div><small>Includes trade equity, selected products, applicable tax and fees.</small></div>
+<div id=financePanel class=panel><h2>Finance Programs</h2><table id=finance></table></div>
+<div id=leasePanel class=panel><h2>Lease Programs</h2><table id=lease></table><div class=grid id=extras></div><p>Enter each lender’s residual in dollars. Sample amounts stay fixed when MSRP changes.</p><h3>Lease-End Purchase Option</h3><small>Show only if the lender offers a buyout at the residual value. Enter any additional purchase fee.</small><div class=grid id=buyOptions></div></div>
+<div id=downPanel><h2>Cash Down Options</h2><div class=grid id=downs></div></div><p>Sample figures · Verify terms and fees before quoting.</p></article>
+<article id=paper></article></div></section>
+<a class=edit href="https://cdtfa.ca.gov/formspubs/pub34.pdf" target=_blank>California Motor Vehicle Dealer Tax Guide ↗</a></div></main>
+<script>
+function amountText(el){
+ return el.classList.contains('money')?el.value.replaceAll(',',''):el.value
+}
+function readNumber(el){
+ if(!el.classList.contains('money'))return el.valueAsNumber
+ let n=amountText(el)
+ return /^\d+(?:\.\d{0,2})?$/.test(n)?Number(n):NaN
+}
+function formatAmount(el,editing=false){
+ let original=el.value
+ if(!original)return
+ let value=original.trim().replace(/^\$\s*/,'').replaceAll(',','')
+ if(!/^\d*\.?\d{0,2}$/.test(value)||!value)return
+ let pos=el.selectionStart??original.length
+ let digits=original.slice(0,pos).replace(/[^\d.]/g,'').length
+ let [whole,frac]=value.split('.')
+ let next=(whole||'0').replace(/\B(?=(\d{3})+(?!\d))/g,',')
+ if(frac!==undefined&&(editing||Number(frac)>0))next+='.'+(editing?frac:frac.padEnd(2,'0'))
+ if(next===original)return
+ el.value=next
+ if(editing){
+ let cursor=0
+ if(!whole)digits++
+ while(cursor<next.length&&digits>0)if(next[cursor++]!==',')digits--
+ el.setSelectionRange(cursor,cursor)
+ }
+}
+function setupMoney(){
+ for(let el of document.querySelectorAll('main input')){
+ if(!/^(x[0-8]|q\d+|p[0-5]2|p[45]3|d[0-3]|limit|book|fee|endFee[45]|caDue|dstDue|later|freight)$/.test(el.id))continue
+ if(!el.classList.contains('money')){
+ el.type='text';el.inputMode='decimal';el.classList.add('money')
+ el.pattern='(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:[.][0-9]{0,2})?'
+ el.addEventListener('input',()=>formatAmount(el,true))
+ el.addEventListener('blur',()=>formatAmount(el))
+ }
+ if(el!==document.activeElement)formatAmount(el)
+ }
+}
+const $=id=>document.getElementById(id),v=id=>readNumber($(id)),m=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'}),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;'),t=id=>esc($(id).value.trim())
+function field(group,id,label,n){
+$(group).insertAdjacentHTML('beforeend','<label>'+label+'<input id="'+id+'" '+(n===undefined?'':'type=number min=0 step=any value="'+n+'"')+'></label>')}
+for(let [id,label] of Object.entries({store:'Store Name',guest:'Customer',customerId:'Customer ID (Optional)',rep:'Salesperson',stock:'Stock #',vehicle:'Year / Make / Model',vin:'VIN',deal:'CDK Deal #'}))if(id==='rep')$('identity').insertAdjacentHTML('beforeend','<label>Salesperson<select id=rep></select></label>');else field('identity',id,label)
+$('identity').insertAdjacentHTML('beforeend','<label>Follow-Up Date<input type=date id=follow></label><label>Status<select id=stage><option>Open</option><option>Contacted</option><option>Appointment</option><option>Sold</option><option>Lost</option></select></label>')
+$('identity').insertAdjacentHTML('afterend','<small id=stockStatus>Enter stock # to load inventory. Use Inventory & Staff to set up this store.</small><textarea id=memo rows=2 placeholder="Private Follow-Up Notes"></textarea>')
+for(let id of ['address','city','zip'])field('locationFields',id,{address:'Street',city:'City',zip:'ZIP'}[id])
+$('zip').maxLength=5
+const streetInput=$('address'),box=$('matches'),assist=$('assist'),hint=$('addressHint')
+streetInput.parentElement.after(box,hint)
+streetInput.placeholder='House number and street'
+for(let [k,val] of Object.entries({autocomplete:'off',role:'combobox','aria-autocomplete':'list','aria-controls':'matches','aria-expanded':'false'}))streetInput.setAttribute(k,val)
+let pending,delay,selected=-1,serial=0
+function dismiss(){
+serial++;clearTimeout(delay);pending?.abort();box.replaceChildren();box.hidden=true;selected=-1
+streetInput.setAttribute('aria-expanded','false');streetInput.removeAttribute('aria-activedescendant');hint.textContent=''
+}
+function candidates(features,q){
+let number=q.split(/\s/)[0].toLowerCase(),seen=new Set(),rows=[]
+for(let {properties:p} of features){
+if(p?.state!=='California'||!p.street||String(p.housenumber).toLowerCase()!==number||!p.city||!/^9\d{4}$/.test(p.postcode))continue
+let street=p.housenumber+' '+p.street,city=p.city,zip=p.postcode,label=street+', '+city+', CA '+zip
+if(!seen.has(label))rows.push({street,city,zip,label})
+seen.add(label)
+}
+return rows.slice(0,5)
+}
+function applyAddress(row){
+dismiss()
+streetInput.value=row.street;$('city').value=row.city;$('zip').value=row.zip
+$('zip').dispatchEvent(new Event('input',{bubbles:true}))
+if(location.protocol!=='file:')$('lookup').click()
+}
+function suggest(){
+dismiss()
+let q=streetInput.value.trim().replace(/\s+/g,' ')
+if(!assist.checked)return
+if(!/^\d+[a-z]?\s+.{3}/i.test(q)){hint.textContent='Type a house number and at least three street characters.';return}
+let token=serial
+delay=setTimeout(async()=>{
+pending=new AbortController()
+let timeout=setTimeout(c=>c.abort(),8000,pending)
+hint.textContent='Searching California addresses…'
+try{
+let params=new URLSearchParams({q,limit:12,lang:'en',bbox:'-124.5,32.5,-114.1,42',lat:37.7,lon:-122.1})
+let response=await fetch('https://photon.komoot.io/api/?'+params,{signal:pending.signal,referrerPolicy:'no-referrer',credentials:'omit',cache:'no-store'})
+if(!response.ok)throw Error()
+let rows=candidates((await response.json()).features,q)
+if(token!==serial)return
+hint.textContent=rows.length?'Select a matching address. Check the ZIP before quoting.':'No complete matches. Add the city after the street, or enter all fields manually.'
+rows.forEach((row,i)=>{
+let item=document.createElement('div')
+item.role='option';item.id='match'+i;item.textContent=row.label
+item.onmousedown=e=>e.preventDefault()
+item.onclick=()=>applyAddress(row)
+box.append(item)
+})
+box.hidden=!rows.length
+streetInput.setAttribute('aria-expanded',String(!!rows.length))
+}catch{if(token===serial)hint.textContent='Suggestions unavailable. Enter the address manually.'}
+finally{clearTimeout(timeout)}
+},550)
+}
+assist.onchange=()=>{if(assist.checked)streetInput.focus();suggest()}
+streetInput.addEventListener('input',suggest)
+streetInput.onkeydown=e=>{
+if(e.key==='Escape'){dismiss();return}
+let n=box.children.length
+if(!n)return
+if(e.key==='Enter'&&selected>=0){e.preventDefault();box.children[selected].click();return}
+if(!['ArrowDown','ArrowUp'].includes(e.key))return
+e.preventDefault()
+selected=e.key==='ArrowDown'?(selected+1)%n:(selected<=0?n-1:selected-1)
+Array.from(box.children).forEach((el,i)=>el.setAttribute('aria-selected',String(i===selected)))
+streetInput.setAttribute('aria-activedescendant','match'+selected)
+}
+document.addEventListener('pointerdown',e=>{if(e.target!==streetInput&&!box.contains(e.target))dismiss()})
+streetInput.onblur=()=>{if(!box.hidden)setTimeout(()=>{if(document.activeElement!==streetInput)dismiss()},180)}
+
+let labels=['MSRP','Selling Price',null,'Dealer Doc Fee','DMV / Registration','Optional Warranty','Trade Allowance','Payoff','Cash Purchase Rebate']
+labels.forEach((l,i)=>l&&field(i===8?'cashFields':'items','x'+i,l,[36500,36500,0,85,"",0,0,0,0][i]))
+let priorExtras=0
+$('items').insertAdjacentHTML('afterend','<div id=oldExtras hidden>Saved Accessories <b id=oldAmount></b> <button id=removeOld>Remove</button></div>')
+function restoreExtras(value){
+priorExtras=Number(value)>0?Number(value):0
+$('oldExtras').hidden=!priorExtras
+$('oldAmount').textContent=m(priorExtras)
+}
+$('removeOld').onclick=()=>{restoreExtras(0);dirty=true;$('verified').checked=false;render()}
+let priceEdited=false
+$('x1').parentElement.insertAdjacentHTML('afterend','<div id=discountLine class=row><span id=discountName>Dealer Discount</span><b id=discount></b></div>')
+$('customerId').placeholder='Use the same ID each time'
+$('guest').setAttribute('list','knownCustomers')
+$('guest').insertAdjacentHTML('afterend','<datalist id=knownCustomers></datalist>')
+$('x4').placeholder='Enter fees'
+$('x3').step='0.01'
+for(let i of [5])$('x'+i).parentElement.hidden=true
+$('x5').parentElement.style.display='none'
+function taxLabel(rule){return rule==='Exempt'?'Tax Exempt':rule}
+const catalog=[
+['Warranty, Maintenance, GAP, Protection',['Extended Warranty','Prepaid Maintenance','Tire & Wheel Road Hazard','Key / Fob Replacement','Paintless Dent Repair','Windshield Protection','Roadside Assistance','Tracker Subscription','GAP Insurance']],
+['Installed Before Sale',['Window Tint','Wheels & Tires','GPS Tracker Hardware','Wheel Locks','Paint Protection Film','All-Weather Mats','Roof Rack','Tow Hitch','Running Boards','Bed Liner','Cargo Tray','Dash Camera','EV Charging Cable']]]
+let options=[]
+for(let [group,list] of catalog){
+let html='<details><summary>'+group+' · '+list.length+'</summary>'
+for(let name of list){
+let i=options.length,rule=group.startsWith('Installed')?'Taxable':i<2?'Exempt':'Review'
+options.push({name,rule,section:i<9?0:1})
+html+='<div class=option><b>'+name+'</b><input aria-label="'+name+' price" id=q'+i+' type=number min=0 step=.01>'+(rule==='Review'?'<select disabled aria-label="Tax for '+name+'" id=r'+i+'><option>Review Tax</option><option>Taxable</option><option value="Exempt">Tax Exempt</option></select>':'<small>'+taxLabel(rule)+' · Purchase</small>')+'</div>'
+}
+$('menu').insertAdjacentHTML('beforeend',html+'</details>')
+}
+// Keep the existing product IDs so earlier quotes still point to the same products.
+$('q1').closest('.option').after($('q8').closest('.option'))
+options.forEach(({name},i)=>{
+let price=$('q'+i),row=price
+price.disabled=false
+price.value=''
+price.placeholder='0.00'
+let inputs=document.createElement('div')
+inputs.className='terms'
+row.after(inputs)
+inputs.innerHTML='<label>Price ($)</label>'
+inputs.firstChild.append(price)
+if(i<9){
+for(let [prefix,title] of [['months','Months'],['miles','Miles']]){
+inputs.insertAdjacentHTML('beforeend','<label>'+title+'<input type=number min=1 step=1 placeholder="Optional" id="'+prefix+i+'" aria-label="'+name+' '+title+'"></label>')
+}
+}
+})
+const synonyms={'Wheels & Tires':'rims tyres','Window Tint':'tinting','Extended Warranty':'vsc service contract','Prepaid Maintenance':'maintenance plan','GAP Insurance':'gap waiver','GPS Tracker Hardware':'tracking device','Tire & Wheel Road Hazard':'road hazard protection','All-Weather Mats':'floor mats'}
+function filterProducts(search){
+const panel=search.closest('details'),rows=[...panel.querySelectorAll('.option:not(.archived)')]
+const terms=search.value.toLowerCase().match(/[a-z0-9]+/g)||[]
+let count=0
+for(const row of rows){
+const name=row.querySelector('b').textContent
+const text=(name+' '+(synonyms[name]||'')).toLowerCase()
+row.hidden=!terms.every(term=>text.includes(term))
+if(!row.hidden)count++
+}
+panel.querySelector('.matchCount').textContent=!terms.length?'':count?count+' of '+rows.length+' products':'No matches. Try another product name.'
+}
+for(const [index,panel] of [...$('menu').querySelectorAll('details')].entries()){
+const search=document.createElement('input')
+search.type='search'
+search.className='productSearch'
+search.placeholder=index?'Search Tint, Rims, GPS…':'Search Warranty, GAP, Maintenance…'
+search.setAttribute('aria-label','Search '+catalog[index][0])
+const count=document.createElement('small')
+count.className='matchCount'
+count.setAttribute('role','status')
+panel.querySelector('summary').after(search,count)
+search.oninput=e=>{e.stopPropagation();filterProducts(search)}
+search.onkeydown=e=>{
+if(e.key==='Escape'){search.value='';filterProducts(search)}
+if(e.key==='Enter'){
+e.preventDefault()
+const matches=panel.querySelectorAll('.option:not(.archived):not([hidden]) .terms input[id^=q]')
+if(matches.length===1)matches[0].focus()
+}
+}
+}
+function clearProductFilters(){
+for(const input of $('menu').querySelectorAll('.productSearch')){input.value='';filterProducts(input)}
+}
+function productTitle(o){
+let limits=[]
+if(o.months>0)limits.push(o.months+' '+(o.months===1?'month':'months'))
+if(o.miles>0)limits.push(o.miles.toLocaleString('en-US')+' miles')
+return esc(o.name)+(limits.length?' · '+limits.join(' / ')+(limits.length===2?', whichever comes first':''):'')
+}
+function selection(){
+return options.flatMap(({name,rule},i)=>v('q'+i)>0?[{name,installed:options[i].section===1,price:v('q'+i),months:!options[i].section?v('months'+i):null,miles:!options[i].section?v('miles'+i):null,tax:rule==='Review'?$('r'+i).value:rule,gap:name==='GAP Insurance'}]:[])
+}
+function refreshOptions(id){
+let reset=['brand','store','stock','vehicle','vin','condition','deal'].includes(id)
+options.forEach((o,i)=>{
+let q=$('q'+i),r=$('r'+i)
+if(reset){
+q.value=''
+if(r)r.selectedIndex=0
+if(!o.section)$('months'+i).value=$('miles'+i).value=''
+}
+if(r)r.disabled=!(readNumber(q)>0)
+})
+if(reset||id===''||/^q[0-9]+$/.test(id)&&settings.off.includes(Number(id.slice(1))))updateCatalog()
+if(reset)for(let k of ['limit','ltv','book'])$(k).value=''
+$('caps').hidden=!(v('q8')>0)
+$('count').textContent=selection().length+' selected'
+}
+function gapAllowed(amount,cost,reference,max,ratio){
+return reference>0&&amount>=.7*reference&&amount<=max&&amount<=ratio*reference/100&&cost<=.04*amount
+}
+let programs=[[36,4.9,0],[48,4.9,0],[60,5.9,0],[72,6.9,0],[24,.002,0,23725,10000],[36,.002,0,20805,10000]]
+for(let lease of [false,true]){
+$(lease?'lease':'finance').innerHTML='<tr>'+['Show','Months',lease?'Money Factor':'APR %','Rebate $',...lease?['Residual $','Miles / yr']:[]].map(x=>'<th>'+x+'</th>').join('')+'</tr>'+programs.map((arr,i)=>(i>=4)!=lease?'':'<tr><td><input id=c'+i+' type=checkbox checked></td>'+arr.map((n,j)=>'<td><input aria-label="Program '+(i+1)+' field '+(j+1)+'" type=number min='+(j?0:1)+' step='+(j?'any':1)+' id=p'+i+j+' value='+n+'></td>').join('')+'</tr>').join('')}
+field('extras','bank','Lease Lender')
+field('extras','fee','Acquisition Fee ($)',695)
+for(let i=0;i<4;i++)field('downs','d'+i,'Option '+(i+1),i*1000)
+let mode='Finance',cash,financeOn,leaseOn
+function choose(name){dirty=true;mode=name;render()}
+function panels(){
+let compare=mode==='Compare',local=!t('route')
+$('compareChoices').hidden=!compare
+$('compareLease').disabled=!local
+$('hint').textContent=local?'Select two or three options. Customer View and Print Worksheet use the same selection.':'Interstate comparisons support cash and Finance Only. Leases require separate review.'
+cash=compare?$('compareCash').checked:mode==='Cash'
+financeOn=compare?$('compareFinance').checked:mode==='Finance'
+leaseOn=local&&(compare?$('compareLease').checked:mode==='Lease')
+for(let n of ['Cash','Finance','Lease','Compare'])$('tab'+n).setAttribute('aria-pressed',String(n===mode))
+for(let [id,on] of [['cashPanel',cash],['financePanel',financeOn],['leasePanel',leaseOn],['downPanel',financeOn||leaseOn]]){
+$(id).hidden=!on
+for(let el of $(id).querySelectorAll('input'))el.disabled=!on||(/^p[0-5]/.test(el.id)&&!$('c'+el.id[1]).checked)
+}
+for(let i of [4,5]){let on=leaseOn&&$("c"+i).checked;$("buyRow"+i).hidden=!on;$("buyTerm"+i).textContent="Show "+(v("p"+i+"0")||"—")+"-Month Option";$("endFee"+i).disabled=!on||!$("buy"+i).checked}
+}
+for(let i of [4,5]){
+$('buyOptions').insertAdjacentHTML('beforeend','<div id="buyRow'+i+'"><label><input type=checkbox checked id="buy'+i+'"> <span id="buyTerm'+i+'"></span></label><label>Purchase Option Fee<input type=number min=0 step=.01 value=0 id="endFee'+i+'"></label></div>')
+}
+function buyoutCards(rows){
+let cards=rows.filter(o=>$('buy'+o.i).checked&&o.rv>0).map(o=>{
+let fee=v('endFee'+o.i)
+return '<div class="offer"><b>After '+o.title+'</b><strong>'+m(o.rv+fee)+'</strong><span>Residual '+m(o.rv)+'</span><span>Purchase fee '+m(fee)+'</span></div>'
+})
+return cards.length?'<div class="buyout"><h2>Lease-End Purchase Option</h2><div class="offers">'+cards.join('')+'</div><p>Estimated amount to buy the vehicle after the final lease payment. Excludes taxes, title, registration and other applicable charges. The signed lease determines the final price.</p></div>':''
+}
+let rev=0
+function status(s){$('note').textContent=s;render()}
+function clearRate(){rev++;$('rate').value='';status(location.protocol==='file:'?'Open Start.command for live lookup or enter a verified rate manually.':'Enter a California registration address or a verified manual rate.')}
+function evaluateRate(data,zip){
+if(data?.unmatched)return {message:'CDTFA could not locate this address. Check the street number, street name, city and ZIP. If correct, use the State Map to verify the exact location and enter the rate manually. No rate applied.'}
+let g=data?.geocodeInfo||{},rows=Array.isArray(data?.taxRateInfo)?data.taxRateInfo:[],place=g.formattedAddress||''
+let pct=row=>+(row.rate*100).toFixed(5)
+let valid=rows.filter(row=>Number.isFinite(row?.rate)&&row.rate>=.0725&&row.rate<1)
+let list=valid.map(row=>(row.jurisdiction||row.city||'District')+' · '+pct(row)+'%').join('\n')
+let problem=''
+if(!rows.length)problem='No tax district returned. Check the street number, street name, city and ZIP. Try removing the apartment or suite.'
+else if(valid.length!==rows.length)problem='CDTFA returned incomplete rate data.'
+else if(!place||g.confidence!=='High'||g.matchCodes?.length!==1||g.matchCodes[0]!=='Good')problem='CDTFA could not confirm the exact address. Check the spelling and try the street address without a unit number.'
+else if(!new RegExp('\\b'+zip+'\\b').test(place))problem='The ZIP on the state match differs or is missing. Check the registration ZIP.'
+else if(new Set(valid.map(pct)).size>1)problem='Different rates apply near this address. Confirm the exact location on the state map.'
+if(problem)return {message:[problem,place&&'State match · '+place,list,'No rate applied. Verify on the state map before entering a manual rate.'].filter(Boolean).join('\n')}
+return {rate:pct(valid[0]),message:'CDTFA · '+place+'\n'+list+(valid.length>1?'\nAll returned districts have the same rate.':'')}
+}
+$('lookup').onclick=async()=>{
+clearRate()
+if(location.protocol==='file:')return
+let request=rev,address=$('address').value.trim().replace(/\s+/g,' '),city=$('city').value.trim().replace(/,?\s+(CA|California)$/i,''),zip=t('zip')
+if(!address||!city||!/^9\d{4}$/.test(zip))return status('Enter street, city and five-digit California ZIP.')
+status('Checking address…')
+try{
+let response=await fetch('/rate',{method:'POST',body:JSON.stringify({address,city,zip})})
+if(request!==rev)return
+if(response.status===400)return status('CDTFA rejected the address. Check the street, city and ZIP.')
+if(response.status===429)return status('CDTFA is limiting requests. Try again later.')
+if(!response.ok)throw Error()
+let result=evaluateRate(await response.json(),zip)
+if(request!==rev)return
+$('rate').value=result.rate??''
+status(result.message)
+}catch{if(request===rev)status('Lookup unavailable. Try again or verify on the state map and enter the rate manually.')}
+}
+function loan(p,n,apr){let r=apr/1200;return r?p*r/(1-(1+r)**-n):p/n}
+function interstate(out){
+let pickup=t('route')==='pickup',state=t('dest'),chosen=selection().filter(o=>financeOn||!o.gap)
+out.innerHTML+='<h2>'+ (pickup?'California Pickup · Drive Home':'Out-Of-State Delivery')+' · '+state+'</h2>'
+let amount=v
+let ok=state&&/^\d{5}$/.test(t('postal'))&&$('verified').checked&&['caDue','dstDue','later','freight'].every(id=>$(id).value.trim()!==''&&Number.isFinite(amount(id))&&amount(id)>=0)&&(!pickup||amount('caDue')>0)&&chosen.every(o=>!o.gap&&o.price>0)&&[...document.querySelectorAll('input[type=number], input.money:not(#caDue,#dstDue,#later,#freight)')].every(e=>e.disabled||e.closest('.terms')&&e.checkValidity()||['limit','ltv','book','rate'].includes(e.id)||e.value&&e.checkValidity())
+if(!ok){out.innerHTML+='<p>Pending review · Complete destination, charges and tax verification. GAP and leases require separate interstate review. Remove GAP to estimate purchases.</p>';return}
+let [ref,price,extra,doc,fees,w,trade,payoff,rebate]=labels.map((_,i)=>i===2?priorExtras:v('x'+i))
+let lines=[['Selling Price',price],...(extra?[['Saved Accessories',extra]]:[]),['Doc Fee',doc],['Registration / permits',fees],['Trade Equity credit',payoff-trade],...chosen.map(o=>[productTitle(o),o.price]),['Shipping Billed By Dealer',amount('freight')],['California tax',amount('caDue')],['Destination Tax Collected here',amount('dstDue')]]
+let total=lines.reduce((a,l)=>a+l[1],0)
+out.innerHTML+=benefits()
+out.innerHTML+=lines.slice(1).map(([k,n])=>'<div class=row>'+k+'<b>'+m(n)+'</b></div>').join('')+'<hr>'+(cash?'<p>Cash rebate '+m(rebate)+'</p><div class=row>Cash Due To Dealer<strong>'+m(total-rebate)+'</strong></div>':'')+'<p>Estimated destination balance paid separately by buyer <b>'+m(amount('later'))+'</b>. Excluded from dealer totals and payments.</p>'
+if(!financeOn)return
+if(!chosen.length){
+let rows=programs.slice(0,4).map((_,i)=>{
+if(!$('c'+i).checked)return ''
+let n=v('p'+i+'0'),apr=v('p'+i+'1'),b=v('p'+i+'2')
+return '<tr><th>'+n+' mo · '+apr+'%<br>'+m(b)+' rebate</th>'+[0,1,2,3].map(j=>{let p=total-b-v('d'+j);return '<td>'+(p>=0?m(loan(p,n,apr)):'—')+'</td>'}).join('')+'</tr>'
+}).join('')
+if(rows)out.innerHTML+='<h2>Estimated Monthly Financing</h2><table><tr><th>Cash Down</th>'+[0,1,2,3].map(j=>'<th>'+m(v('d'+j))+'</th>').join('')+'</tr>'+rows+'</table>'
+}else out.innerHTML+='<p>Financing with products requires separate tax and payment comparison.</p>'
+out.innerHTML+='<p>Manual interstate estimate, subject to lender approval and final tax review. '+(pickup?'':'Delivery treatment depends on documented out-of-state transfer without California possession. ')+'Lease estimates excluded.</p>'
+}
+function renewal(days){
+if(!Number.isFinite(days))return 'Enter both dates to check the renewal window.'
+if(days<=0)return 'At or past expiration. Verify renewal, inventory dates and penalties in AVRS.'
+if(days<=30)return 'Renewal required. Confirm it is included in the total.'
+if(days<=75)return 'Renewal optional. Confirm the buyer’s choice before entering fees.'
+return 'Outside the usual renewal window. Verify transfer and other fees.'
+}
+function delta(){return Math.round(v('x0')*100)-Math.round(v('x1')*100)}
+function showDiscount(){
+ let d=delta()
+ $('discount').textContent=Number.isFinite(d)?m(Math.abs(d)/100):'—'
+ $('discountName').textContent=d<0?'Above MSRP':'Dealer Discount'
+ $('discountLine').classList.toggle('above',d<0)
+}
+function benefits(){
+ let d=delta()/100,price=v('x1'),msrp=v('x0')
+ if(!Number.isFinite(d)||msrp<0||price<0)return ''
+ let blocks=[]
+ function offer(name,b){
+ if(!Number.isFinite(b)||b<0)return
+ let saving=Math.round((d+b)*100)/100
+ blocks.push('<div class=offer><b>'+name+'</b><span>Rebate '+m(b)+'</span>'+(saving>0?'<strong>Save '+m(saving)+'</strong>':'')+'<span>After rebate '+m(price-b)+'</span></div>')
+ }
+ if(cash)offer('Cash',v('x8'))
+ for(let type of ['Finance','Lease']){
+ if(type==='Finance'?!financeOn:!leaseOn)continue
+ let same=new Map()
+ programs.forEach((_,i)=>{
+ if((i>=4)!==(type==='Lease')||!$('c'+i).checked)return
+ let b=v('p'+i+'2')
+ if(!same.has(b))same.set(b,[])
+ same.get(b).push(v('p'+i+'0'))
+ })
+ for(let [b,months] of same)offer(type+' · '+months.join(' / ')+' mo',b)
+ }
+ return '<div class=savings><div class=prices><div>MSRP<b>'+m(msrp)+'</b></div><div class="'+(d>0?'green':'')+'">'+(d<0?'Above MSRP':'Dealer Discount')+'<b>'+m(Math.abs(d))+'</b></div><div>Selling Price<b>'+m(price)+'</b></div></div><div class=offers>'+blocks.join('')+'</div><small>Each offer stands alone. Savings are measured against MSRP before taxes, fees, optional products and trade. Rebates are subject to eligibility.</small></div>'
+}
+function render(){
+showDiscount()
+setupMoney()
+panels()
+$('provider').hidden=!!t('route')
+$('usedDates').hidden=t('condition')!=='Used'
+$('renew').textContent=renewal(($('expiry').valueAsNumber-$('transfer').valueAsNumber)/86400000)
+
+let out=$('paper')
+out.innerHTML='<h2>'+ (t('store')||t('brand'))+' · '+(mode==='Compare'?[cash&&'Cash',financeOn&&'Finance',leaseOn&&'Lease'].filter(Boolean).join(' vs '):mode+' Estimate')+'</h2>'+[t('guest'),t('condition'),t('vehicle'),t('stock')&&'#'+t('stock'),t('vin'),t('rep'),new Date().toLocaleDateString()].filter(Boolean).join(' · ')
+if(mode==='Compare'&&[cash,financeOn,leaseOn].filter(Boolean).length<2){out.innerHTML='<h2>Compare Payment Options</h2><p>Select at least two options, or use an individual tab for one quote.</p>';return}
+if((financeOn&&![0,1,2,3].some(i=>$('c'+i).checked))||(leaseOn&&![4,5].some(i=>$('c'+i).checked))){out.innerHTML+='<p>Check at least one term for each selected program.</p>';return}
+if(t('route')&&mode==='Compare'&&selection().some(o=>financeOn||!o.gap)){out.innerHTML+='<p>Interstate comparisons with optional products require separate review.</p>';return}
+if(!(v('x3')>=0&&v('x3')<=85)){out.innerHTML+='<p>Check the dealer doc fee. Enter $0–$85, subject to the store’s limit.</p>';return}
+if(!$('x4').value){out.innerHTML+='<p>Enter DMV / Registration fees to calculate the quote. Use 0 only if no fees apply.</p>';return}
+if(t('route')&&mode==='Lease'){out.innerHTML+='<p>Interstate leases require separate review.</p>';return}
+if(t('route'))return interstate(out)
+let selected=selection()
+let leased=selected.filter(o=>o.installed&&o.tax==='Taxable')
+let leaseExtras=leased.reduce((sum,o)=>sum+o.price,0)
+if(leaseOn&&selected.some(o=>o.installed&&o.tax.startsWith('Review'))){out.innerHTML+='<p>Review tax for installed accessories before quoting.</p>';return}
+let chosen=mode==='Lease'?[]:selected.filter(o=>financeOn||!o.gap),gap=chosen.find(o=>o.gap),products=chosen.filter(o=>!o.gap)
+if(chosen.some(o=>!(o.price>0)||o.tax.startsWith('Review'))||gap&&(!(v('limit')>0)||!(v('ltv')>0)||!(t('condition')==='Used'?v('book')>0:v('x0')>0)||![0,1,2,3].some(i=>$('c'+i).checked))){
+out.innerHTML+='<p>Complete product prices and tax review. GAP requires a finance program, coverage limits and MSRP or used retail guide value.</p>';return}
+if([...document.querySelectorAll('input[type=number], input.money:not(#caDue,#dstDue,#later,#freight)')].some(e=>!e.disabled&&!(e.closest('.terms')&&e.checkValidity())&&!['limit','ltv','book'].includes(e.id)&&(!e.value||!e.checkValidity()))){out.innerHTML+='<p>Complete all numeric fields and verify the registration tax rate to see estimates.</p>';return}
+let [msrp,price,acc,doc,dmv,warranty,trade,payoff,rebate]=labels.map((_,i)=>i===2?priorExtras:v('x'+i)),eq=trade-payoff,base=price+acc+doc,r=v('rate')/100,salesTax=value=>Math.round(Math.round(value*100)*Math.round(r*1e7)/1e7)/100,tax=salesTax(base),total=base+tax+dmv+warranty-eq,downs=[0,1,2,3].map(i=>v('d'+i))
+out.innerHTML+=benefits()
+let before=total,priorTax=tax
+for(let o of products){
+ let prev=tax
+ if(o.tax==='Taxable')base+=o.price
+ tax=salesTax(base)
+ o.addedTax=tax-prev
+ total+=o.price+o.addedTax
+}
+if(gap)gap.addedTax=gap.tax==='Taxable'?salesTax(base+gap.price)-tax:0
+let gapCost=gap?gap.price+gap.addedTax:0
+if(chosen.length){
+out.innerHTML+='<h2>Optional Products · Purchase</h2><table class=costs><tr><th>Product</th><th>Price</th><th>Tax</th><th>Total</th></tr>'+chosen.map(o=>'<tr><th>'+productTitle(o)+(o.gap?' (Finance Only)':'')+'<br><small>'+taxLabel(o.tax)+'</small></th><td>'+m(o.price)+'</td><td>'+m(o.addedTax)+'</td><td>'+m(o.price+o.addedTax)+'</td></tr>').join('')+'</table>'
+let added=total-before
+out.innerHTML+='<p>'+(cash?'Cash Without Options '+m(before-rebate)+' · ':'')+'Added Purchase Tax '+m(tax-priorTax)+'<br>Products Including Tax '+m(added)+(gap?' · With GAP on eligible loans '+m(added+gapCost)+' (GAP tax '+m(gap.addedTax)+')':'')+'. Already included in the amounts below.</p>'
+}
+out.innerHTML+='<p>'+(acc?'Saved Accessories '+m(acc)+' · ':'')+'Doc '+m(doc)+' · DMV '+m(dmv)+'<br>Trade Equity '+m(eq)+(mode==='Lease'?' · Tax rate '+t('rate')+'%</p>':' · Taxable Purchase '+m(base)+' · Total Sales Tax ('+t('rate')+'%, '+($('note').textContent.startsWith('CDTFA')?'CDTFA':'manual')+') '+m(tax)+'</p>')+(cash?'<div class="row bill">Cash Due After '+m(rebate)+' cash rebate<strong>'+m(total-rebate)+'</strong></div>':'')
+for(let lease of [false,true]){
+if(lease?!leaseOn:!financeOn)continue
+let rows=programs.flatMap((arr,i)=>{
+if((i>=4)!==lease||!$('c'+i).checked)return []
+let [n,a,b,res,miles]=arr.map((_,j)=>v('p'+i+j)),rv=res
+return [{title:n+' mo',details:lease?n+' mo · '+miles+' mi/yr · MF '+a:n+' mo · '+a+'% APR',i,rv,calc:d=>{
+if(!lease){
+let principal=total-b-d+gapCost
+if(principal<0)return '—'
+let original=before-d-b
+let comparison=chosen.length?'<br><small>Base '+(original>=0?m(loan(original,n,a)):'—')+'</small>':''
+if(gap&&!gapAllowed(principal,gap.price,t('condition')==='Used'?v('book'):msrp,v('limit'),v('ltv')))return 'GAP blocked'+comparison
+return m(loan(principal,n,a))+comparison
+}
+let reduction=d+b+Math.max(eq,0),cap=price+acc+leaseExtras+v('fee')+Math.max(-eq,0)-reduction
+if(rv>cap||!rv)return 'Review'
+let monthly=((cap-rv)/n+(cap+rv)*a)*(1+r)
+return m(monthly)+'<br><small>'+m(d+monthly+dmv+warranty+doc+(doc+reduction)*r)+'</small>'
+}}]})
+if(!rows.length)continue
+if(lease&&selected.length)out.innerHTML+='<p><b>Lease Accessories</b> · '+(leased.length?leased.map(o=>productTitle(o)+' '+m(o.price)).join(', ')+'. Included in capitalized cost with tax on monthly payments.':'None included.')+(selected.length>leased.length?' Other optional products are excluded from this lease.':'')+'</p>'
+if(!lease&&chosen.length)out.innerHTML+='<p>Bold includes selected options. Base excludes all options.'+(gap?' GAP blocked means the price or financing falls outside the screening limits.':'')+'</p>'
+out.innerHTML+='<h2>'+(lease?'Lease · '+t('bank')+' Monthly / Due At Signing':'Finance · Monthly')+'</h2><table><tr><th>Cash Down</th>'+rows.map(o=>'<th>'+o.title+'</th>').join('')+'</tr>'+downs.map(d=>'<tr><th>'+m(d)+'</th>'+rows.map(o=>'<td>'+o.calc(d)+'</td>').join('')+'</tr>').join('')+'</table><p>'+rows.map(o=>o.details).join('<br>')+'</p>'
+if(lease)out.innerHTML+=buyoutCards(rows)+'<p>Lease assumes tax on monthly rentals and upfront reductions including rebates and positive equity. Acquisition Fee '+m(v('fee'))+' and negative equity are capitalized. Signing includes cash down, first payment, DMV, doc and applicable upfront tax. Monthly payments exclude security deposit, disposition, excess miles, wear and purchase option fees.</p>'
+}
+if(mode==='Cash'){out.innerHTML+='<p>Cash estimate subject to final fee and incentive verification.</p>';return}
+out.innerHTML+='<p>Illustrative estimates only. Verify tax, fees, incentives and lender terms. Financing subject to credit approval. A dash indicates down payment exceeds the balance.</p>'
+}
+const raw=id=>amountText($(id)).trim(),scope=()=>JSON.stringify([raw('brand'),raw('store').toUpperCase()]),key=k=>'motor-v1'+scope()+k
+function read(k,fallback){try{return JSON.parse(localStorage.getItem(key(k)))??fallback}catch{return fallback}}
+function write(k,v){try{localStorage.setItem(key(k),JSON.stringify(v));return true}catch{alert('Storage unavailable or full. Nothing saved.');return false}}
+let catalogStore,settings
+function syncCatalog(){
+ if(catalogStore!==scope()){
+ catalogStore=scope()
+ settings=read('products',{extra:[],off:[]})
+ $('productName').value=''
+ $('catalogMsg').textContent=''
+ document.querySelectorAll('#menu .customProduct').forEach(el=>el.remove())
+ options.length=22
+ }
+ for(let item of settings.extra.slice(options.length-22)){
+ let i=options.length
+ options.push({name:item.name,rule:'Review',section:item.section})
+ let panel=$('menu').querySelectorAll('details')[item.section]
+ let row=document.createElement('div')
+ row.className='option customProduct'
+ row.innerHTML='<b></b><div class=terms></div><select disabled id=r'+i+'><option>Review Tax</option><option>Taxable</option><option value="Exempt">Tax Exempt</option></select>'
+ row.querySelector('b').textContent=item.name
+ row.querySelector('select').setAttribute('aria-label','Tax for '+item.name)
+ for(let [key,label] of [['q','Price ($)'],...item.section?[]:[['months','Months'],['miles','Miles']]]){
+ let wrap=document.createElement('label'),input=document.createElement('input')
+ wrap.textContent=label;input.type='number';input.id=key+i;input.min=key==='q'?0:1;input.step=key==='q'?'.01':'1'
+ input.placeholder=key==='q'?'0.00':'Optional';input.setAttribute('aria-label',item.name+' '+label)
+ wrap.append(input);row.querySelector('.terms').append(wrap)
+ }
+ panel.append(row)
+ }
+ setupMoney();updateCatalog()
+}
+function updateCatalog(){
+ for(let [section,panel] of [...$('menu').querySelectorAll('details')].entries()){
+ let list=$('products'+section),count=0
+ list.replaceChildren()
+ for(let [i,o] of options.entries()){
+ if(o.section!==section)continue
+ let off=settings.off.includes(i),row=$('q'+i).closest('.option')
+ row.classList.toggle('archived',off&&!(v('q'+i)>0))
+ row.classList.toggle('retained',off)
+ if(!off)count++
+ let line=document.createElement('div'),button=document.createElement('button')
+ line.className='row';line.textContent=o.name
+ button.textContent=off?'Restore':'Remove'
+ button.onclick=()=>{
+ let next={...settings,off:off?settings.off.filter(n=>n!==i):[...settings.off,i]}
+ if(!write('products',next))return
+ settings=next
+ $('catalogMsg').textContent=o.name+(off?' restored.':' removed from new pencils.')+(!off&&v('q'+i)>0?' The current pencil keeps this item until you clear its price.':'')
+ updateCatalog()
+ }
+ line.append(button);list.append(line)
+ }
+ panel.querySelector('summary').textContent=catalog[section][0]+' · '+count
+ filterProducts(panel.querySelector('input.productSearch'))
+ }
+}
+$('addProduct').onclick=()=>{
+ let name=raw('productName').replace(/\s+/g,' '),section=Number($('productGroup').value)
+ if(!name)return $('catalogMsg').textContent='Enter a product name.'
+ if(options.some(o=>o.name.toLowerCase()===name.toLowerCase()))return $('catalogMsg').textContent='This product already exists. Restore it if removed.'
+ let next={...settings,extra:[...settings.extra,{name,section}]}
+ if(!write('products',next))return
+ settings=next;syncCatalog();clearProductFilters()
+ $('productName').value='';$('catalogMsg').textContent=name+' added to '+catalog[section][0]+'.'
+}
+syncCatalog()
+
+let active='',dirty=false
+function customerNames(list){
+$('knownCustomers').replaceChildren(...Array.from(new Set(list.map(q=>q.customer)),n=>new Option(n,n)))
+}
+function roster(){
+let names=read('staff',[]),quotes=read('quotes',[])
+customerNames(quotes)
+for(let id of ['rep','filterRep']){
+let el=$(id),old=el.value
+el.replaceChildren(new Option(id==='rep'?'Choose Salesperson':'All Salespeople',''))
+for(let n of id==='rep'?names:new Set([...names,...quotes.map(q=>q.rep)]))el.add(new Option(n,n))
+el.value=old;if(el.selectedIndex<0)el.selectedIndex=0
+}
+$('names').value=names.join('\n')
+$('scope').textContent=raw('brand')+' · '+(raw('store')||'Default store')+' — set a unique store name for each location.'
+$('countStock').textContent=read('cars',[]).length+' vehicles'
+}
+function stock(){
+priceEdited=false;let id=raw('stock').toUpperCase(),car=read('cars',[]).find(row=>row[0]===id)
+for(let [i,k] of ['vehicle','vin','condition','x0','x1'].entries())$(k).value=car?car[i===4?4:i+1]:k==='condition'?'New':''
+$('stockStatus').textContent=car?'Inventory match · MSRP '+m(v('x0')):id?'No match. Check the store or enter vehicle and prices manually.':'Enter a stock number to load this store’s inventory.'
+}
+function addCars(rows){
+let cars=new Map(read('cars',[]).map(row=>[row[0],row]))
+for(let row of rows){
+row=row.map(s=>s.trim())
+row[0]=row[0].toUpperCase()
+if(row.length!==6||row.some(x=>!x)||!/^(new|used)$/i.test(row[3])||row.slice(4).some(x=>!/^\d+(\.\d{1,2})?$/.test(x)||Number(x)<=0))return alert('Check all six columns, condition and positive prices. No rows imported.')
+row[3]=row[3].toLowerCase()==='used'?'Used':'New'
+cars.set(row[0],row)
+}
+if(write('cars',[...cars.values()])){
+$('inventory').value='';roster()
+if(rows.some(row=>row[0].trim().toUpperCase()===raw('stock').toUpperCase()))$('stock').dispatchEvent(new Event('input',{bubbles:true}))
+}
+}
+$('saveStock').onclick=()=>addCars([['stock','vehicle','vin','condition','x0','x1'].map(raw)])
+$('importStock').onclick=()=>addCars(raw('inventory').split(/\r?\n/).map(line=>line.split('\t')))
+$('saveNames').onclick=()=>{if(write('staff',[...new Set(raw('names').split(/\r?\n/).map(n=>n.trim()).filter(Boolean))]))roster()}
+function navigateDesk(page){
+let pencil=page==='pencil'
+for(let id of ['pencil','history','setup'])$(id+'Btn').setAttribute('aria-pressed',String(page===id))
+$('actions').hidden=$('pencilPage').hidden=!pencil
+$('historyBox').hidden=page!=='history'
+$('setup').hidden=page!=='setup'
+document.body.classList.toggle('browsing',!pencil)
+if(page==='history'){
+$('historyStore').textContent=raw('store')||raw('brand')
+historyList()
+}
+}
+for(let id of ['pencil','history','setup'])$(id+'Btn').onclick=()=>navigateDesk(id)
+function normalized(value){return (value||'').trim().replace(/\s+/g,' ').toLowerCase()}
+function customerKey(q){return normalized(q.data.customerId)?'id:'+normalized(q.data.customerId):'name:'+normalized(q.customer)}
+function historyIncentives(q){
+let d=q.data,parts=[],discount=Number(d.x0)-Number(d.x1)
+if(d.x0&&d.x1&&discount>0)parts.push(m(discount)+' discount')
+function enabled(name){return q.mode===name||q.mode==='Compare'&&d['compare'+name]!==false}
+if(enabled('Cash')&&Number(d.x8)>0)parts.push('Cash rebate '+m(Number(d.x8)))
+for(let i=0;i<6;i++){
+let type=i<4?'Finance':'Lease',b=Number(d['p'+i+'2'])
+if(enabled(type)&&d['c'+i]&&b>0&&!(i>=4&&d.route))parts.push(type+' '+d['p'+i+'0']+' mo rebate '+m(b))
+}
+return parts.join(' · ')
+}
+function historyList(){
+let list=read('quotes',[]),results=$('results'),groups=new Map(),today=new Date().toLocaleDateString('sv-SE')
+let expanded=new Set([...results.querySelectorAll('details[open]')].map(el=>el.dataset.key))
+results.replaceChildren()
+for(let q of list){
+let done=['Sold','Lost'].includes(q.state),due=q.date&&q.date<=today
+if(raw('filterRep')&&raw('filterRep')!==q.rep||!normalized([q.customer,q.data.customerId,q.vehicle,q.stock,q.rep].join(' ')).includes(normalized(raw('query')))||![true,!done,due&&!done,done][$('filterDue').selectedIndex])continue
+let k=customerKey(q)
+if(!groups.has(k))groups.set(k,[])
+groups.get(k).push(q)
+}
+for(let [key,quotes] of groups){
+let first=quotes[0],next=quotes.filter(q=>q.date&&!['Sold','Lost'].includes(q.state)).map(q=>q.date).sort()[0]
+let group=document.createElement('details'),head=document.createElement('summary')
+group.dataset.key=key;group.open=expanded.has(key)||groups.size===1||!!raw('query')
+head.textContent=[first.customer,first.data.customerId&&'#'+first.data.customerId,quotes.length+' pencil'+(quotes.length===1?'':'s'),next&&(next<=today?'Due · ':'Next · ')+next].filter(Boolean).join(' · ')
+group.append(head)
+for(let q of quotes){
+let row=document.createElement('div'),btn=document.createElement('button')
+row.className='bar record'
+row.textContent=[q.stock,q.vehicle,q.mode,q.data.x1&&m(Number(q.data.x1)),historyIncentives(q),q.rep,q.state,q.date&&'Follow up · '+q.date,'Saved '+new Date(q.time).toLocaleString()].filter(Boolean).join('  /  ')
+btn.textContent='Open';btn.onclick=()=>recall(q);row.append(btn);group.append(row)
+}
+results.append(group)
+}
+if(!results.children.length)results.textContent='No matching pencils.'
+}
+function revised(old,data){
+return old&&(old.mode!==mode||Object.keys(data).some(k=>!['follow','stage','memo','rep'].includes(k)&&String(old.data[k]??'')!==String(data[k])))
+}
+function fields(){return [...document.querySelectorAll('main input,main select,#memo')].filter(el=>el.id&&!el.closest('#deskTools')&&el.id!=='verified'&&el.id!=='assist')}
+function save(copy){
+if(!raw('rep')||!raw('guest')||!raw('stock'))return alert('Choose a salesperson and enter customer and stock number.')
+let data=Object.fromEntries(fields().map(el=>[el.id,el.type==='checkbox'?el.checked:amountText(el)]))
+data.x2=String(priorExtras)
+let previous=read('quotes',[]).find(q=>q.id===active)
+let q={id:(!copy&&!revised(previous,data)&&active)||crypto.randomUUID(),time:Date.now(),rep:raw('rep'),customer:raw('guest'),stock:raw('stock'),vehicle:raw('vehicle'),mode,date:raw('follow'),state:raw('stage'),data}
+if(write('quotes',[q,...read('quotes',[]).filter(x=>x.id!==q.id)])){
+active=q.id;dirty=false;$('quoteTitle').textContent='Saved · '+q.customer;customerNames(read('quotes',[]));historyList()
+}}
+$('saveQuote').onclick=()=>save(false)
+$('copyQuote').onclick=()=>save(true)
+function recall(q){
+dismiss()
+if(dirty&&!confirm('Discard unsaved changes and open this pencil?'))return
+rev++
+if(![...$('rep').options].some(o=>o.value===q.rep))$('rep').add(new Option(q.rep,q.rep))
+for(let el of document.querySelectorAll('.terms input'))el.value=''
+for(let i of [4,5]){$('buy'+i).checked=true;$('endFee'+i).value='0'}
+restoreExtras(q.data.x2)
+for(let el of fields())if(el.id in q.data)el[el.type==='checkbox'?'checked':'value']=q.data[el.id]
+options.forEach((_,i)=>{if(q.data['s'+i]===false||q.data['a'+i]===false)$('q'+i).value=''})
+$('customerId').value=q.data.customerId||'';priceEdited=v('x1')!==v('x0');clearProductFilters();active=q.id;dirty=false;$('verified').checked=false;navigateDesk('pencil')
+$('quoteTitle').textContent='Editing · '+q.customer
+$('stockStatus').textContent='Saved snapshot · Recheck inventory, fees and pricing.'
+$('local').hidden=!!t('route');$('inter').hidden=!t('route')
+$('note').textContent='Saved estimate · Recheck the tax rate before presenting.'
+refreshOptions('');choose(q.mode);dirty=false
+}
+$('newQuote').onclick=()=>{if(!dirty||confirm('Discard unsaved changes and start a new pencil?'))location.reload()}
+roster()
+
+document.oninput=e=>{
+let id=e.target.id
+if(id==='assist')return
+if(id==='x1')priceEdited=amountText($('x1'))!==''&&v('x1')!==v('x0')
+if(id==='x0'&&!priceEdited){$('x1').value=amountText($('x0'));$('x4').value='';formatAmount($('x1'))}
+if(id==='customerId'){$('quoteTitle').textContent='Editing · Unsaved';dirty=true;return}
+if(id!=='address')dismiss()
+if(e.target.closest('#deskTools')){if(['query','filterDue','filterRep'].includes(id))historyList();return}
+dirty=true
+if(['store','brand'].includes(id)){active='';syncCatalog();$('rep').value='';$('inventory').value='';roster();historyList()}
+if(['stock','store','brand','vin','vehicle','deal','guest','customerId'].includes(id))restoreExtras(0)
+if(['stock','store','brand'].includes(id))stock()
+$('quoteTitle').textContent=active?'Editing · Unsaved':'New Pencil · Unsaved'
+if(['memo','follow','stage','rep'].includes(id))return
+if(id.startsWith('compare'))return render()
+if(['vin','vehicle','stock','deal','condition'].includes(id))$('expiry').value=''
+if(['transfer','expiry','brand','store','address','city','x1','vin','vehicle','stock','deal','condition','route','dest','postal','zip'].includes(id))$('x4').value=''
+refreshOptions(id)
+if(id!=='verified')$('verified').checked=false
+if(['route','dest','postal','guest','vin','deal','stock','store','brand'].includes(id)){
+for(let k of ['caDue','dstDue','later'])$(k).value=''
+$('local').hidden=!!t('route')
+$('inter').hidden=!t('route')
+$('guide').textContent=t('route')==='pickup'?'Buyer takes possession in California. Generally subject to California tax. Verify rate and transit permits.':'Verify no California possession, out-of-state use and delivery. Retain carrier bill of lading or signed delivery evidence. Enter zero CA tax only after review.'
+return clearRate()
+}
+if(['address','city','zip'].includes(e.target.id))return clearRate()
+if(e.target.id==='rate'){rev++;return status('Manual rate · Confirm registration district before quoting.')}
+render()}
+$('view').onclick=()=>{$('view').textContent=document.body.classList.toggle('present')?'Manager View':'Customer View'}
+for(const table of [$('finance'),$('lease')])for(const row of Array.from(table.rows).slice(1))Array.from(row.cells).forEach((cell,i)=>cell.dataset.title=table.rows[0].cells[i].textContent)
+clearRate()
+function labelPaymentTables(){
+ for(const table of $('paper').querySelectorAll('table')){
+ const headings=Array.from(table.rows[0].cells,c=>c.textContent.trim())
+ const lease=table.previousElementSibling?.textContent.includes('Due At Signing')
+ for(const row of Array.from(table.rows).slice(1)){
+ const first=row.cells[0]
+ if(!first.dataset.original)first.dataset.original=first.innerHTML
+ const down=headings[0]==='Cash Down'&&first.textContent.startsWith('$')
+ for(const cell of Array.from(row.cells).slice(1)){
+ cell.dataset.label=headings[cell.cellIndex]
+ if(lease&&cell.querySelector('small'))cell.dataset.label+=' · Monthly'
+ }
+ if(down)first.classList.add('downLabel')
+ }
+ if(lease)table.classList.add('leaseResults')
+ }
+}
+new MutationObserver(labelPaymentTables).observe($('paper'),{childList:true})
+labelPaymentTables()
+</script></html>
